@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}DLCity Voting — Upload Images{% endblock %}
+
+{% block extra_style %}
+<style>
+  .hero {
+    text-align: center;
+    padding: 48px 0 36px;
+  }
+  .hero h1 { font-size: 28px; margin-bottom: 10px; }
+  .hero p { color: #9e9e9e; font-size: 15px; }
+
+  .upload-card {
+    background: #1a1d2e;
+    border: 1px solid #2d3047;
+    border-radius: 16px;
+    padding: 36px;
+    max-width: 720px;
+    margin: 0 auto 48px;
+  }
+
+  .upload-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .drop-zone {
+    border: 2px dashed #2d3047;
+    border-radius: 12px;
+    padding: 24px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    position: relative;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .drop-zone:hover, .drop-zone.has-file {
+    border-color: #3d5afe;
+    background: rgba(61, 90, 254, 0.05);
+  }
+  .drop-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+  .drop-zone .dz-icon { font-size: 36px; }
+  .drop-zone .dz-label { font-size: 15px; font-weight: 700; color: #e8eaf6; }
+  .drop-zone .dz-sub { font-size: 12px; color: #616161; }
+  .drop-zone .dz-preview {
+    width: 100%;
+    max-height: 140px;
+    object-fit: cover;
+    border-radius: 8px;
+    display: none;
+  }
+  .drop-zone.has-file .dz-icon,
+  .drop-zone.has-file .dz-sub { display: none; }
+  .drop-zone.has-file .dz-preview { display: block; }
+  .drop-zone .dz-filename {
+    font-size: 12px;
+    color: #7986cb;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: none;
+  }
+  .drop-zone.has-file .dz-filename { display: block; }
+
+  .errors {
+    background: #2d1212;
+    border: 1px solid #f44336;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    color: #ef9a9a;
+    font-size: 14px;
+  }
+  .errors ul { margin: 6px 0 0 18px; }
+
+  .submit-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  .btn-large {
+    padding: 14px 40px;
+    font-size: 16px;
+    border-radius: 10px;
+  }
+
+  /* Criteria summary at bottom */
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #616161;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+  }
+  .crit-pills {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 48px;
+  }
+  .crit-pill {
+    background: #1a1d2e;
+    border: 1px solid #2d3047;
+    border-radius: 99px;
+    padding: 8px 18px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .crit-pill .count { color: #7986cb; font-weight: 700; }
+
+  @media (max-width: 560px) {
+    .upload-grid { grid-template-columns: 1fr; }
+    .upload-card { padding: 24px 16px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="hero">
+    <h1>Street Scene Comparison</h1>
+    <p>Upload two street images and vote on 6 perceptual attributes</p>
+  </div>
+
+  <div class="upload-card">
+    {% if errors %}
+    <div class="errors">
+      <strong>Please fix the following:</strong>
+      <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+
+    <form method="POST" action="/upload" enctype="multipart/form-data" id="upload-form">
+      <div class="upload-grid">
+        <!-- Image A -->
+        <div>
+          <div style="font-size:13px; font-weight:700; color:#9e9e9e; margin-bottom:8px; text-align:center;">
+            IMAGE A
+          </div>
+          <div class="drop-zone" id="zone-a">
+            <input type="file" name="image_a" id="file-a" accept=".jpg,.jpeg,.png,.webp" required>
+            <div class="dz-icon">🖼️</div>
+            <div class="dz-label">Click to select</div>
+            <div class="dz-sub">JPG, PNG or WebP</div>
+            <img class="dz-preview" id="preview-a" alt="Preview A">
+            <div class="dz-filename" id="name-a"></div>
+          </div>
+        </div>
+
+        <!-- Image B -->
+        <div>
+          <div style="font-size:13px; font-weight:700; color:#9e9e9e; margin-bottom:8px; text-align:center;">
+            IMAGE B
+          </div>
+          <div class="drop-zone" id="zone-b">
+            <input type="file" name="image_b" id="file-b" accept=".jpg,.jpeg,.png,.webp" required>
+            <div class="dz-icon">🖼️</div>
+            <div class="dz-label">Click to select</div>
+            <div class="dz-sub">JPG, PNG or WebP</div>
+            <img class="dz-preview" id="preview-b" alt="Preview B">
+            <div class="dz-filename" id="name-b"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <button type="submit" class="btn btn-primary btn-large" id="start-btn" disabled>
+          Start Voting →
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Attributes overview -->
+  <div class="section-title">6 Attributes you'll vote on</div>
+  <div class="crit-pills">
+    {% for key, label, question in criteria %}
+    <div class="crit-pill">
+      <span>{{ icons[key] }}</span>
+      <span>{{ label }}</span>
+      <span class="count">{{ counts[key] }} votes</span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  function wire(inputId, zoneId, previewId, nameId) {
+    const input = document.getElementById(inputId);
+    const zone  = document.getElementById(zoneId);
+    const prev  = document.getElementById(previewId);
+    const name  = document.getElementById(nameId);
+
+    input.addEventListener("change", function() {
+      const file = this.files[0];
+      if (!file) return;
+      zone.classList.add("has-file");
+      name.textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = e => { prev.src = e.target.result; };
+      reader.readAsDataURL(file);
+      updateBtn();
+    });
+  }
+
+  function updateBtn() {
+    const a = document.getElementById("file-a").files.length > 0;
+    const b = document.getElementById("file-b").files.length > 0;
+    document.getElementById("start-btn").disabled = !(a && b);
+  }
+
+  wire("file-a", "zone-a", "preview-a", "name-a");
+  wire("file-b", "zone-b", "preview-b", "name-b");
+</script>
+{% endblock %}

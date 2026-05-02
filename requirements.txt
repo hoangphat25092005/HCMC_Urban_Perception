@@ -1,0 +1,4 @@
+flask>=2.3
+gunicorn>=21.0
+supabase>=2.0
+python-dotenv>=1.0

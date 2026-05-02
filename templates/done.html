@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Votes Recorded — DLCity Voting{% endblock %}
+
+{% block extra_style %}
+<style>
+  .done-hero {
+    text-align: center;
+    padding: 64px 24px 40px;
+  }
+  .done-hero .big-icon { font-size: 56px; margin-bottom: 16px; }
+  .done-hero h1 { font-size: 26px; margin-bottom: 10px; }
+  .done-hero p { color: #9e9e9e; font-size: 15px; margin-bottom: 32px; }
+
+  .summary-pills {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 40px;
+  }
+  .s-pill {
+    background: #1a1d2e;
+    border: 1px solid #2d3047;
+    border-radius: 99px;
+    padding: 8px 20px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .s-pill .cnt { color: #7986cb; font-weight: 700; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="done-hero">
+    <div class="big-icon">🎉</div>
+    <h1>{{ votes }} vote{% if votes != 1 %}s{% endif %} recorded!</h1>
+    <p>Thank you for contributing to the DLCity dataset.</p>
+    <a href="/" class="btn btn-primary" style="margin-right:10px;">
+      Vote Another Pair →
+    </a>
+    <a href="/stats" class="btn btn-secondary">View Stats</a>
+  </div>
+
+  <div class="summary-pills">
+    {% for key, label, question in criteria %}
+    <div class="s-pill">
+      <span>{{ icons[key] }}</span>
+      <span>{{ label }}</span>
+      <span class="cnt">{{ counts[key] }} total</span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

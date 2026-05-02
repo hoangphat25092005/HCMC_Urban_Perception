@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}Vote — DLCity Voting{% endblock %}
+
+{% block extra_style %}
+<style>
+  /* Image preview strip */
+  .img-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 900px;
+    margin: 24px auto 32px;
+    padding: 0 16px;
+  }
+  .img-box {
+    border-radius: 12px;
+    overflow: hidden;
+    background: #1a1d2e;
+    border: 2px solid #2d3047;
+  }
+  .img-box img {
+    width: 100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    display: block;
+  }
+  .img-box-label {
+    text-align: center;
+    padding: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #7986cb;
+  }
+
+  /* Criteria rows */
+  .criteria-form {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 16px 48px;
+  }
+
+  .crit-row {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    align-items: center;
+    gap: 16px;
+    background: #1a1d2e;
+    border: 1px solid #2d3047;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    transition: border-color .15s;
+  }
+  .crit-row.answered { border-color: #3d5afe; }
+
+  .crit-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .crit-icon { font-size: 26px; flex-shrink: 0; }
+  .crit-name { font-size: 15px; font-weight: 700; }
+  .crit-question { font-size: 12px; color: #9e9e9e; margin-top: 2px; }
+
+  .vote-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .vbtn {
+    border: 2px solid #2d3047;
+    background: #0f1117;
+    border-radius: 10px;
+    cursor: pointer;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: border-color .15s, background .15s;
+    text-align: left;
+  }
+  .vbtn:hover { border-color: #7986cb; background: #1a1d2e; }
+  .vbtn.selected { border-color: #3d5afe; background: rgba(61, 90, 254, 0.12); }
+
+  .vbtn-thumb {
+    width: 64px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .vbtn-tag {
+    font-size: 16px;
+    font-weight: 800;
+    color: #e8eaf6;
+  }
+  .vbtn.selected .vbtn-tag { color: #82b1ff; }
+  .vbtn-check {
+    margin-left: auto;
+    font-size: 18px;
+    display: none;
+  }
+  .vbtn.selected .vbtn-check { display: block; }
+
+  /* hidden radio inputs */
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden; clip: rect(0,0,0,0);
+  }
+
+  /* progress + submit */
+  .footer-bar {
+    position: sticky;
+    bottom: 0;
+    background: #1a1d2e;
+    border-top: 1px solid #2d3047;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    z-index: 10;
+  }
+  .progress-info { font-size: 13px; color: #9e9e9e; }
+  .progress-info strong { color: #e8eaf6; }
+
+  @media (max-width: 640px) {
+    .crit-row { grid-template-columns: 1fr; }
+    .vbtn-thumb { width: 48px; height: 36px; }
+    .img-strip { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Image preview -->
+<div class="img-strip">
+  <div class="img-box">
+    <img src="/static/{{ img_a }}" alt="Image A" onerror="this.src='/static/placeholder.svg'">
+    <div class="img-box-label">IMAGE A</div>
+  </div>
+  <div class="img-box">
+    <img src="/static/{{ img_b }}" alt="Image B" onerror="this.src='/static/placeholder.svg'">
+    <div class="img-box-label">IMAGE B</div>
+  </div>
+</div>
+
+<form method="POST" action="/submit_session" id="vote-form" data-total="{{ criteria | length }}">
+  <input type="hidden" name="session_id" value="{{ session_id }}">
+  <input type="hidden" name="img_a" value="{{ img_a }}">
+  <input type="hidden" name="img_b" value="{{ img_b }}">
+
+  <div class="criteria-form">
+    {% for key, label, question in criteria %}
+    <div class="crit-row" id="row-{{ key }}">
+      <div class="crit-info">
+        <div class="crit-icon">{{ icons[key] }}</div>
+        <div>
+          <div class="crit-name">{{ label }}</div>
+          <div class="crit-question">{{ question }}</div>
+        </div>
+      </div>
+
+      <div class="vote-btns">
+        <!-- Hidden radio -->
+        <input class="sr-only" type="radio" name="vote_{{ key }}" id="{{ key }}-a" value="a">
+        <input class="sr-only" type="radio" name="vote_{{ key }}" id="{{ key }}-b" value="b">
+
+        <button type="button" class="vbtn" id="btn-{{ key }}-a"
+                onclick="pick('{{ key }}','a')">
+          <img class="vbtn-thumb"
+               src="/static/{{ img_a }}"
+               onerror="this.src='/static/placeholder.svg'">
+          <span class="vbtn-tag">A</span>
+          <span class="vbtn-check">✓</span>
+        </button>
+
+        <button type="button" class="vbtn" id="btn-{{ key }}-b"
+                onclick="pick('{{ key }}','b')">
+          <img class="vbtn-thumb"
+               src="/static/{{ img_b }}"
+               onerror="this.src='/static/placeholder.svg'">
+          <span class="vbtn-tag">B</span>
+          <span class="vbtn-check">✓</span>
+        </button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="footer-bar">
+    <div class="progress-info">
+      <strong id="answered-count">0</strong> / {{ criteria|length }} answered
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <a href="/" class="btn btn-secondary">← Start Over</a>
+      <button type="submit" class="btn btn-primary" id="submit-btn" disabled>
+        Submit All Votes
+      </button>
+    </div>
+  </div>
+</form>
+
+<script>
+  const total = parseInt(document.getElementById("vote-form").dataset.total, 10);
+  const answered = {};
+
+  function pick(key, choice) {
+    // Update hidden radio
+    document.getElementById(key + "-" + choice).checked = true;
+
+    // Update button styles
+    ["a", "b"].forEach(c => {
+      const btn = document.getElementById("btn-" + key + "-" + c);
+      btn.classList.toggle("selected", c === choice);
+    });
+
+    // Mark row answered
+    document.getElementById("row-" + key).classList.add("answered");
+    answered[key] = choice;
+
+    // Update counter and submit button
+    const n = Object.keys(answered).length;
+    document.getElementById("answered-count").textContent = n;
+    document.getElementById("submit-btn").disabled = n < total;
+  }
+</script>
+{% endblock %}

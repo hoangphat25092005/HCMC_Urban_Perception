@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Stats — DLCity Voting{% endblock %}
+
+{% block extra_style %}
+<style>
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+  .stat-card {
+    background: #1a1d2e;
+    border: 1px solid #2d3047;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+  .stat-card .icon { font-size: 24px; margin-bottom: 6px; }
+  .stat-card .num { font-size: 36px; font-weight: 800; color: #7986cb; }
+  .stat-card .lbl { font-size: 13px; color: #9e9e9e; margin-top: 4px; }
+
+  .progress-bar {
+    height: 6px;
+    background: #2d3047;
+    border-radius: 99px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: #3d5afe;
+    border-radius: 99px;
+  }
+  .target-label { font-size: 11px; color: #616161; text-align: right; margin-top: 4px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 40px;
+  }
+  th { text-align: left; padding: 8px 12px; color: #7986cb; border-bottom: 1px solid #2d3047; }
+  td { padding: 8px 12px; border-bottom: 1px solid #1e2130; }
+  tr:hover td { background: #1a1d2e; }
+
+  .section-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; margin-top: 32px; color: #9e9e9e; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h1 style="margin-bottom:24px;">Vote Statistics</h1>
+
+  <div class="stats-grid">
+    {% for key, label, question in criteria %}
+    {% set n = counts[key] %}
+    {% set pct = ([n / 2000 * 100, 100] | min) | round(1) %}
+    <div class="stat-card">
+      <div class="icon">{{ icons[key] }}</div>
+      <div class="num">{{ n }}</div>
+      <div class="lbl">{{ label }}</div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width: {{ pct }}%"></div>
+      </div>
+      <div class="target-label">target: 2,000</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% for key, label, question in criteria %}
+  {% if details[key] %}
+  <div class="section-title">{{ icons[key] }} {{ label }} — last 10 votes</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Image A (left)</th>
+        <th>Image B (right)</th>
+        <th>Winner</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in details[key] %}
+      <tr>
+        <td>{{ row.left_img | truncate(50) }}</td>
+        <td>{{ row.right_img | truncate(50) }}</td>
+        <td>{{ row.winner | truncate(50) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% endfor %}
+</div>
+{% endblock %}
