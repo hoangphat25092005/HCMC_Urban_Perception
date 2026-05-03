@@ -1,0 +1,19 @@
+services:
+  web:
+    build: .
+    ports:
+      - "5001:5001"
+    env_file:
+      - .env                        # For local dev only; use platform secrets in prod
+    volumes:
+      - uploads_data:/app/static/uploads
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pyton", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5001/')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s            # Give gunicorn time to boot before first check
+
+volumes:
+  uploads_data:
